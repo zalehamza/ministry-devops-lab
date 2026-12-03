@@ -1,0 +1,5 @@
+portal/.venv/
+portal/.venv2/
+__pycache__/
+*.pyc
+test-results.xml
