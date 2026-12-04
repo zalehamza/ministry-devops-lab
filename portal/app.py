@@ -11,14 +11,14 @@ from flask import Flask, jsonify
 app = Flask(__name__)
 
 # Approved, versioned release banner. Only this constant is in scope for CR-001.
-BANNER_TEXT = os.environ.get("BANNER_TEXT", "Ministry Administrative Services Portal - Pilot")
+BANNER_TEXT = os.environ.get("BANNER_TEXT", "Portail des Services Administratifs - Pilote")
 RELEASE_VERSION = os.environ.get("RELEASE_VERSION", "dev")
 
 
 @app.get("/")
 def home():
     return (
-        "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
+        "<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'>"
         "<title>Ministry Administrative Services Portal</title></head>"
         f"<body><h1>{BANNER_TEXT}</h1>"
         f"<p>Release: {RELEASE_VERSION}</p>"
