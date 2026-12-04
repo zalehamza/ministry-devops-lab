@@ -1,4 +1,4 @@
-"""Approved tests for the Ministry Administrative Services Portal pilot."""
+"""Approved tests for the Ministry Administrative Services Portal pilot. Test"""
 from app import app
 
 
