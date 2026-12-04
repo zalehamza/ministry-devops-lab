@@ -1,4 +1,4 @@
-# Portail des Services Administratifs — pilote DevOps Test
+# Portail des Services Administratifs — pilote DevOps Test Test
 
 Application Flask minimale (page d'accueil avec bannière de version, endpoint `/health`),
 support du capstone DevOps. Aucune donnée réelle.
