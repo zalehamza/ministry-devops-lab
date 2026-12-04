@@ -59,30 +59,33 @@ pipeline {
             }
         }
 
-        // Publication de l'image analysée (même image, pas de reconstruction) :
-        //   - toujours : tag du commit, sha-<7 caractères>
-        //   - si le commit porte un tag Git vX.Y.Z : aussi X.Y.Z (jamais réécrit)
+        // Publication de l'image analysée (même image, pas de reconstruction).
+        // Chaque image reçoit un tag nouveau et unique : build-<n° de build>-<commit>.
+        // Si le commit porte un tag Git vX.Y.Z, l'image reçoit aussi X.Y.Z.
+        // Un tag déjà présent sur Docker Hub n'est jamais réécrit.
         stage('Publish (Docker Hub)') {
             steps {
                 script {
                     env.SHORT_SHA = sh(script: 'git rev-parse --short=7 HEAD', returnStdout: true).trim()
+                    env.IMAGE_TAG = "build-${env.BUILD_NUMBER}-${env.SHORT_SHA}"
                     env.VERSION = sh(script: "git tag --points-at HEAD | grep -E '^v[0-9]+[.][0-9]+[.][0-9]+\$' | head -1 | sed 's/^v//'", returnStdout: true).trim()
                 }
                 withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
                     sh '''
                         echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
-                        docker tag ${IMAGE_NAME}:${TAG} ${REGISTRY_IMAGE}:sha-${SHORT_SHA}
-                        docker push -q ${REGISTRY_IMAGE}:sha-${SHORT_SHA}
-                        if [ -n "${VERSION}" ]; then
-                            if docker buildx imagetools inspect ${REGISTRY_IMAGE}:${VERSION} >/dev/null 2>&1; then
-                                echo "ERREUR : ${REGISTRY_IMAGE}:${VERSION} existe déjà (une version publiée ne se réécrit pas)"
+                        for t in ${IMAGE_TAG} ${VERSION}; do
+                            if docker buildx imagetools inspect ${REGISTRY_IMAGE}:$t >/dev/null 2>&1; then
+                                echo "ERREUR : ${REGISTRY_IMAGE}:$t existe déjà (un tag publié ne se réécrit pas)"
                                 docker logout; exit 1
                             fi
-                            docker tag ${IMAGE_NAME}:${TAG} ${REGISTRY_IMAGE}:${VERSION}
-                            docker push -q ${REGISTRY_IMAGE}:${VERSION}
-                        fi
+                        done
+                        for t in ${IMAGE_TAG} ${VERSION}; do
+                            docker tag ${IMAGE_NAME}:${TAG} ${REGISTRY_IMAGE}:$t
+                            docker push -q ${REGISTRY_IMAGE}:$t
+                            echo "publié : ${REGISTRY_IMAGE}:$t"
+                        done
                         docker logout
-                        docker image inspect ${REGISTRY_IMAGE}:sha-${SHORT_SHA} --format 'publié : {{join .RepoTags ", "}} | {{index .RepoDigests 0}}'
+                        docker image inspect ${REGISTRY_IMAGE}:${IMAGE_TAG} --format 'digest : {{index .RepoDigests 0}}'
                     '''
                 }
             }
