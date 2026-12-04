@@ -2,8 +2,11 @@ FROM python:3.12-alpine
 
 WORKDIR /app
 
+# Security gate remediation (Trivy HIGH findings): apply Alpine security fixes
+RUN apk upgrade --no-cache
+
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip setuptools && pip install --no-cache-dir -r requirements.txt
 
 COPY app.py .
 
