@@ -31,7 +31,7 @@ def home():
 @app.get("/health")
 def health():
     return jsonify(
-        status="degraded",
+        status="ok",
         service="ministry-portal",
         time_utc=datetime.now(timezone.utc).isoformat(),
     ), 200
