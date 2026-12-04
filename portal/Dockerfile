@@ -6,8 +6,11 @@ WORKDIR /app
 RUN apk upgrade --no-cache
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip setuptools && pip install --no-cache-dir -r requirements.txt \n    && pip uninstall -y pip
-# pip is not needed at runtime: it vendors setuptools 70.3.0 (CVE-2025-47273, HIGH)
+# pip is removed after install: not needed at runtime, and it vendors
+# setuptools 70.3.0 (CVE-2025-47273, HIGH) that the security gate blocks.
+RUN pip install --no-cache-dir --upgrade pip setuptools \
+    && pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y pip
 
 COPY app.py .
 
